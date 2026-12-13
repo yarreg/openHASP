@@ -27,12 +27,13 @@ class TouchLovyanGfx : public BaseTouch {
         lgfx::v1::touch_point_t tp;
 
         if(haspTft.tft.getTouch(&tp, 1)) {
-            if(hasp_sleep_state != HASP_SLEEP_OFF) hasp_update_sleep_state(); // update Idle
+            hasp_set_sleep_offset(0);    // Reset the offset before updating sleep state
+            lv_disp_trig_activity(NULL); // Clear LVGL inactivity timer on very first touch sample
+            if(hasp_sleep_state != HASP_SLEEP_OFF) hasp_update_sleep_state(); // update Idle immediately
 
             data->point.x = tp.x;
             data->point.y = tp.y;
             data->state   = LV_INDEV_STATE_PR;
-            hasp_set_sleep_offset(0); // Reset the offset
 
             // LOG_DEBUG(TAG_DRVR, F("Touch: %d %d"), tp.x, tp.y);
             // HASP_SERIAL.print('#');
@@ -47,9 +48,13 @@ class TouchLovyanGfx : public BaseTouch {
 
     void init(int w, int h)
     {
-#if defined(TOUCH_SDA) && defined(TOUCH_SCL) && defined(I2C_TOUCH_FREQUENCY)
-        // Wire.begin(TOUCH_SDA, TOUCH_SCL, (uint32_t)I2C_TOUCH_FREQUENCY);
-        // touch_scan(Wire);
+#if TOUCH_DRIVER == 0x6336
+        if(haspTft.tft.touch()) {
+            auto cfg = haspTft.tft.touch()->config();
+            // Disable FT6336U auto Monitor Mode sleep so first light tap after idle always registers
+            lgfx::i2c::writeRegister8(cfg.i2c_port, cfg.i2c_addr, 0x86, 0x00, 0, cfg.freq);
+            lgfx::i2c::writeRegister8(cfg.i2c_port, cfg.i2c_addr, 0xA5, 0x00, 0, cfg.freq);
+        }
 #endif
     }
 
