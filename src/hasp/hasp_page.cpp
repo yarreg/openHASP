@@ -227,7 +227,8 @@ void Page::load_jsonl(const char* pagesfile)
         LOG_ERROR(TAG_HASP, F(D_FILE_LOAD_FAILED), pagesfile);
         return;
     }
-    dispatch_parse_jsonl(file, savedPage);
+    ReadBufferingStream bufferedFile{file, 512};
+    dispatch_parse_jsonl(bufferedFile, savedPage);
     file.close();
 
     LOG_INFO(TAG_HASP, F(D_FILE_LOADED), pagesfile);

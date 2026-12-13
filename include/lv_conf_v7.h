@@ -113,11 +113,14 @@ typedef int16_t lv_coord_t;
 # define LV_MEM_ADD_JUNK      0
 
  /* Automatically defrag. on free. Defrag. means joining the adjacent free cells. */
+#ifndef LV_MEM_AUTO_DEFRAG
 #  define LV_MEM_AUTO_DEFRAG  1
+#endif
 #else       /*LV_MEM_CUSTOM*/
-#define LV_MEM_CUSTOM_INCLUDE <stdlib.h>   /*Header for the dynamic memory function*/
-#define LV_MEM_CUSTOM_ALLOC   malloc       /*Wrapper to malloc*/
-#define LV_MEM_CUSTOM_FREE    free         /*Wrapper to free*/
+#define LV_MEM_CUSTOM_INCLUDE "hasp_mem.h"  /*Header for the dynamic memory function*/
+#define LV_MEM_CUSTOM_ALLOC   hasp_malloc   /*Wrapper to malloc (PSRAM on ESP32)*/
+#define LV_MEM_CUSTOM_FREE    hasp_free     /*Wrapper to free*/
+#define LV_MEM_CUSTOM_REALLOC hasp_realloc  /*Wrapper to realloc (PSRAM on ESP32)*/
 #endif     /*LV_MEM_CUSTOM*/
 
 #ifndef LV_VDB_SIZE

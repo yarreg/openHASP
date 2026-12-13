@@ -17,9 +17,9 @@
 
 struct hasp_page_meta_data_t
 {
-    uint8_t prev : 4;
-    uint8_t next : 4;
-    uint8_t back : 4;
+    uint8_t prev;
+    uint8_t next;
+    uint8_t back;
 };
 
 namespace hasp {

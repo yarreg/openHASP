@@ -801,6 +801,12 @@ void dispatch_run_script(const char*, const char* payload, uint8_t source)
 
     LOG_TRACE(TAG_MSGR, F(D_FILE_LOADING), payload);
 
+    size_t fn_len = strlen(filename);
+    if(fn_len > 6 && strcasecmp(filename + fn_len - 6, ".jsonl") == 0) {
+        haspPages.load_jsonl(filename);
+        return;
+    }
+
     File cmdfile = HASP_FS.open(filename, "r");
     if(!cmdfile) {
         LOG_ERROR(TAG_MSGR, F(D_FILE_LOAD_FAILED), payload);
